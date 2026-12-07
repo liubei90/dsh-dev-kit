@@ -188,13 +188,20 @@ export function renderHealthPage(options: HealthPageOptions): string {
     tabLink('budgets', t('health.tab.budgets'), health.budgets.length, tab),
     tabLink('gates', t('health.tab.gates'), health.gates.length, tab),
   ].join('')
-  const content = tab === 'notes'
-    ? renderNotes(health, search)
-    : tab === 'skills'
-      ? renderSkills(health.skills)
-      : tab === 'budgets'
-        ? renderBudgets(health.budgets)
-        : renderGates(health.gates)
+  let content: string
+  switch (tab) {
+    case 'notes':
+      content = renderNotes(health, search)
+      break
+    case 'skills':
+      content = renderSkills(health.skills)
+      break
+    case 'budgets':
+      content = renderBudgets(health.budgets)
+      break
+    default:
+      content = renderGates(health.gates)
+  }
 
   const body = `<header class="page-head">
   <h1>${escapeHtml(t('health.title'))}</h1>

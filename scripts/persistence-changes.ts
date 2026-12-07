@@ -175,7 +175,11 @@ export function readRecordSources(root: string): RecordSource[] {
   return readdirSync(directory, { withFileTypes: true })
     .filter(entry => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md')
     .map(entry => entry.name)
-    .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
+    .sort((left, right) => {
+      if (left < right) return -1
+      if (left > right) return 1
+      return 0
+    })
     .map(file => ({ file, source: readFileSync(resolve(directory, file), 'utf8') }))
 }
 

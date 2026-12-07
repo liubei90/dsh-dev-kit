@@ -93,6 +93,27 @@ function killTree(child: ChildProcess): void {
   }
 }
 
+/** Wait until the child process has exited, bounded so a stuck kill cannot hold the console open. */
+function waitForExit(child: ChildProcess): Promise<void> {
+  return new Promise<void>((resolve) => {
+    if (child.exitCode !== null || child.signalCode !== null) {
+      resolve()
+      return
+    }
+    let settled = false
+    const settle = (): void => {
+      if (settled) return
+      settled = true
+      resolve()
+    }
+    child.once('exit', settle)
+    child.once('close', settle)
+    child.once('error', settle)
+    const timer = setTimeout(settle, 5000)
+    timer.unref()
+  })
+}
+
 /**
  * Build the runner for one repository.
  * @param options - repository root, timeout, and output cap.
@@ -203,7 +224,10 @@ export function createGateRunner(options: GateRunnerOptions): GateRunner {
         if (timedOut) finish('timeout', code)
       })
       child.once('close', (code) => {
-        finish(timedOut ? 'timeout' : code === 0 ? 'success' : 'failed', code)
+        let outcome: GateRunStatus = 'failed'
+        if (timedOut) outcome = 'timeout'
+        else if (code === 0) outcome = 'success'
+        finish(outcome, code)
       })
       timer = setTimeout(() => {
         timedOut = true
@@ -231,6 +255,7 @@ export function createGateRunner(options: GateRunnerOptions): GateRunner {
       const current = active
       if (current === undefined) return
       killTree(current.child)
+      await waitForExit(current.child)
       await Promise.race([
         current.done,
         new Promise<void>((resolve) => {

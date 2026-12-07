@@ -49,8 +49,8 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await handle.close()
-  repo.cleanup()
-})
+  await repo.cleanup()
+}, 30_000)
 
 /** Read one JSON envelope. */
 async function readEnvelope<T>(response: Response): Promise<Envelope<T>> {

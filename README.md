@@ -30,6 +30,7 @@
 - [开发指南](docs/development.md):环境准备、日常流程、CI 组织。
 - [测试策略](docs/testing.md):分层、规则、E2E 自跳过机制。
 - [防御模式](docs/defensive-patterns/README.md):按 artifact 分页的评审规则(通用、服务端与 API、客户端组件、共享契约)。
+- [核心编码规范](docs/core-guidelines/README.md):带稳定 ID 的代码设计规则(通用 G.1–G.3)。
 - [Web 样式](docs/web-styling.md):浏览器端样式所有权、组件规则,以及设计系统落地后的迁移路线。
 - [持久化变更](docs/persistence-changes/README.md):schema 变更记录、当前目录与兼容性决定。
 - [资产归属](docs/asset-ownership.md):哪些文件由模板维护、哪些可以自由改、哪些需要合并。

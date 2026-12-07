@@ -202,7 +202,11 @@ function expandGlob(
   }
 
   visit(root, '.', 0, false)
-  return out.sort((left, right) => left.path < right.path ? -1 : left.path > right.path ? 1 : 0)
+  return out.sort((left, right) => {
+    if (left.path < right.path) return -1
+    if (left.path > right.path) return 1
+    return 0
+  })
 }
 
 /**

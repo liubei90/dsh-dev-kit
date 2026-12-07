@@ -21,13 +21,14 @@
 | [development.md](development.md) | 贡献者环境、日常流程与 CI 概览 | 运行时与版本理由(→ Agent Notes)、会随 `package.json` 漂移的逐项检查清单 |
 | [testing.md](testing.md) | 测试分层、各层职责与门禁 | 测试实现走查 |
 | [defensive-patterns/](defensive-patterns/README.md) | 实现前必读、评审时强制执行的规则,按 artifact 分页:一页通用 bug 类,外加服务端与 API、客户端组件、共享契约各一页 | 类型定义与语义(→ `architecture.md`)、决策理由(→ Agent Notes) |
+| [core-guidelines/](core-guidelines/README.md) | 写代码的编号规则:每条有 ID、理由、正反例与执行方式,按分节组织 | 业务规则(→ 包 README/`architecture.md`)、单 artifact 的缺陷类别(→ 防御模式)、决策理由(→ Agent Notes) |
 | [persistence-changes/](persistence-changes/README.md) | 持久化 schema 的变更确认记录、当前目录与兼容性决定;`apps/api/migrations` 变化必须留痕 | 行为叙述(→ `architecture.md`)、决策理由(→ Agent Notes) |
 | [web-styling.md](web-styling.md) | 浏览器端样式所有权与组件规则;设计系统未落地时只写与实现无关的原则 | 组件实现细节(→ 包 README)、具体 token 值(→ 主题包) |
 | Agent Notes(`.agents/notes/`) | 活跃决策记录:为什么、放弃了什么、所需验证;`implemented/` 用现在时描述已交付现实([规则](../.agents/notes/README.md)) | 迁移计划、验收清单、spec-speak;归档笔记是冻结历史,不是当前权威 |
 | Skills(`.agents/skills/`) | 可复用工作流与专项决策标准 | 产品与运行时契约(→ docs 或源码) |
 | 包/app README | 该包契约:配置、语义、限制、扩展点 | JSDoc 复述、其他包的关注点 |
 
-放置规则:理由 → Agent Notes;流程 → `docs/development.md`;类型 → 所属模块文档;包契约 → README;站立命令 → 根 `AGENTS.md` 并带理由链接;评审强制规则 → `defensive-patterns/`;持久化格式变更 → `persistence-changes/`。新增层级的方式是创建目录并在此表加一行。
+放置规则:理由 → Agent Notes;流程 → `docs/development.md`;类型 → 所属模块文档;包契约 → README;站立命令 → 根 `AGENTS.md` 并带理由链接;评审强制规则 → `defensive-patterns/`;代码设计规则 → `core-guidelines/`;持久化格式变更 → `persistence-changes/`。新增层级的方式是创建目录并在此表加一行。
 
 ## 写作规则
 

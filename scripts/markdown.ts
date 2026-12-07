@@ -163,7 +163,8 @@ export function markdownFences(source: string): MarkdownFence[] {
     if (node.type !== 'code' || node.position === undefined) return
     const lang = node.lang ?? null
     const meta = node.meta ?? ''
-    const info = lang === null ? '' : meta === '' ? lang : `${lang} ${meta}`
+    let info = ''
+    if (lang !== null) info = meta === '' ? lang : `${lang} ${meta}`
     const endLine = lines[node.position.end.line - 1] ?? ''
     const closed = /^ {0,3}(`{3,}|~{3,})\s*$/.test(endLine)
     fences.push({ line: node.position.start.line, lang, info, code: node.value, closed })

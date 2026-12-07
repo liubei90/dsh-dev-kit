@@ -24,7 +24,11 @@ export function renderCatalog(schema: Schema, records: readonly PersistenceRecor
     '## 表',
     '',
   ]
-  const tables = [...schema.tables].sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0))
+  const tables = [...schema.tables].sort((left, right) => {
+    if (left.name < right.name) return -1
+    if (left.name > right.name) return 1
+    return 0
+  })
   if (tables.length === 0) {
     lines.push('当前没有表（`apps/api/migrations/` 下没有迁移文件）。', '')
   }
@@ -52,7 +56,11 @@ export function renderCatalog(schema: Schema, records: readonly PersistenceRecor
     }
   }
   lines.push('## 索引', '')
-  const indexes = [...schema.indexes].sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0))
+  const indexes = [...schema.indexes].sort((left, right) => {
+    if (left.name < right.name) return -1
+    if (left.name > right.name) return 1
+    return 0
+  })
   if (indexes.length === 0) {
     lines.push('当前没有索引。')
   } else {
@@ -63,7 +71,11 @@ export function renderCatalog(schema: Schema, records: readonly PersistenceRecor
     }
   }
   lines.push('', '## 已确认的变更', '')
-  const sortedRecords = [...records].sort((left, right) => (left.file < right.file ? -1 : left.file > right.file ? 1 : 0))
+  const sortedRecords = [...records].sort((left, right) => {
+    if (left.file < right.file) return -1
+    if (left.file > right.file) return 1
+    return 0
+  })
   if (sortedRecords.length === 0) {
     lines.push('当前没有持久化变更记录。schema 为空时记录链为空是合法状态；schema 非空时 `verify-persistence-changes` 会要求新增记录。')
   } else {

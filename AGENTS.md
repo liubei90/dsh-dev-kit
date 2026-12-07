@@ -2,6 +2,10 @@
 
 全栈 TypeScript monorepo(pnpm workspaces),开发以 AI 代理/编程助手(Claude Code、Codex 等)为主导。本文件是给代理的站立命令:每条规则 1–3 行,详情链接到它唯一的家。改架构前先读 [docs/architecture.md](docs/architecture.md);文档标准见 [docs/AGENTS.md](docs/AGENTS.md);决策记录见 [.agents/notes/README.md](.agents/notes/README.md)。
 
+## Coding standards
+
+写代码时阅读并遵循[核心编码规范](docs/core-guidelines/README.md);改 package 导出与构建面、API、客户端组件与状态、共享契约,或生命周期、并发、子进程与异步 teardown 时,先读 [docs/defensive-patterns/](docs/defensive-patterns/README.md) 的对应页面;其[五条评审原则](docs/defensive-patterns/README.md#为什么是这些规则)按 artifact 适用。
+
 ## Repository layout
 
 ```text
@@ -36,7 +40,7 @@ pnpm run test:coverage  # vitest run --coverage
 pnpm run test:e2e       # 端到端(真浏览器/真 API,无凭据自跳过)
 pnpm run test:affected  # 只跑本次 diff 影响的测试
 pnpm run doc-sync       # 文档门禁聚合(scripts/run-gates.ts doc-sync)
-pnpm run check:all      # doc-sync + lint + typecheck + empty-catch + test + build
+pnpm run check:all      # doc-sync + lint + typecheck + empty-catch + no-nested-ternary + test + build
 pnpm run console        # 参考控制台:http://127.0.0.1:4310/_console
 pnpm run change-scope --base <base>   # 本次 diff 范围;必须带 --base,否则报错退出 2
 ```
@@ -91,10 +95,6 @@ pnpm run change-scope --base <base>   # 本次 diff 范围;必须带 --base,否�
 - 测试真实入口:后端经 HTTP,前端经真实组件挂载,不手拼绕过 bootstrap 的调用;断言验证外部状态,不验证自述。
 - 资源自有:测试内创建的资源立即登记释放,失败/重试/超时也释放;共享 fixture 收敛到测试目录的 harness 文件,不放另一个 E2E 文件。
 - 资源性、异步或平台敏感测试遵循 [ci-test-reliability](.agents/skills/ci-test-reliability/SKILL.md);评审按 [code-review](.agents/skills/code-review/SKILL.md)。
-
-## Defensive patterns
-
-改 package 导出与构建面、API、客户端组件与状态、共享契约,或涉及生命周期、并发、子进程与异步 teardown 前,先读 [docs/defensive-patterns/](docs/defensive-patterns/README.md) 的对应页面;其[五条评审原则](docs/defensive-patterns/README.md#为什么是这些规则)按 artifact 适用。
 
 ## Type safety and documentation
 

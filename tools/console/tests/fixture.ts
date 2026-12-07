@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path'
 export interface TempRepo {
   readonly root: string
   write(path: string, content: string): void
-  cleanup(): void
+  cleanup(): Promise<void>
 }
 
 /**
@@ -24,10 +24,26 @@ export function createTempRepo(): TempRepo {
       mkdirSync(dirname(absolute), { recursive: true })
       writeFileSync(absolute, content, 'utf8')
     },
-    cleanup(): void {
-      rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
+    async cleanup(): Promise<void> {
+      const deadline = Date.now() + 12_000
+      for (;;) {
+        try {
+          rmSync(root, { recursive: true, force: true })
+          return
+        }
+        catch (error) {
+          if (!isTransientRemovalError(error) || Date.now() > deadline) throw error
+          await new Promise((resolve) => setTimeout(resolve, 50))
+        }
+      }
     },
   }
+}
+
+/** Windows keeps a directory undeletable while a just-killed child still holds it open. */
+function isTransientRemovalError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null || !('code' in error)) return false
+  return ['EPERM', 'EACCES', 'EBUSY', 'ENOTEMPTY'].includes(String((error as { code: unknown }).code))
 }
 
 const NOTE = `# Agent Note: <script>alert(1)</script>

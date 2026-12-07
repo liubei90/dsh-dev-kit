@@ -40,7 +40,11 @@ describe('Markdown source discovery', () => {
     const violations = sources.flatMap(file => findViolations(join(root, file), markdownLinkCache(), root))
     // Violation paths keep the host separator, so compare through a codepoint
     // order that does not depend on the locale's case collation.
-    expect(violations.map(({ file, reason }) => ({ file, reason })).sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)))
+    expect(violations.map(({ file, reason }) => ({ file, reason })).sort((a, b) => {
+      if (a.file < b.file) return -1
+      if (a.file > b.file) return 1
+      return 0
+    }))
       .toEqual([
         { file: join('README.md'), reason: 'target' },
         { file: join('docs', 'README.md'), reason: 'target' },
