@@ -63,6 +63,15 @@ CI runs the same suite on Windows and on POSIX hosts, and a value the operating 
 
 Prefer an observation that holds on every platform. When a case genuinely cannot, exclude it on that platform explicitly.
 
+## Keep expectations independent of the run date
+
+A check must pass on every date CI runs it. An expected value that combines a recorded timestamp with the real clock passes only until the calendar moves: relative ages such as "1 month ago", expiry and retention windows, and day or month boundaries flip as the date advances.
+
+- When an expected value depends on the current date or time, set the clock the code under test reads to start at the instant the fixture data assumes, or derive the fixture timestamps from that same clock, and reset the clock after each test.
+- Set the timezone and locale for every date format the assertion reads. Prefer a per-context option where one exists, such as Playwright `timezoneId` and `locale` or a child process's `TZ`; change the test process environment only when the code reads the process globals.
+- Do not commit an expected value, whether golden, snapshot, or literal, rendered from the real clock. Recorded inputs may keep real timestamps only when no expectation combines them with the current time.
+- In review, check that no expected value is computed from both a fixture timestamp and a clock the test does not set.
+
 ## Budget timeouts against the lane
 
 A `describe` or case timeout overrides the runner's `--testTimeout` instead of yielding to it, so a value below the lane's budget lowers what CI already granted — and the same literal reads as a widening on a host whose default is smaller. A suite bound by process creation takes the lane budget; a tighter value carries the reason it is tighter.

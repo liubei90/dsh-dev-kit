@@ -41,6 +41,7 @@ const tick = () => { x += 2; el.style.transform = `translateX(${x}px)`; requestA
 
 - 尺寸、位置与可见性:用 `clamp()`、`container-type` 配合容器查询单位、被样式化元素自身带键的 `:has()`、`sticky` 与 `scroll-snap` 代替 JS 计算;选择器范围遵循[带键选择器规则](../defensive-patterns/client-components.md#keyed-selectors),变量就近声明。
 - 动画:逐帧读写布局,或逐帧写样式去表达 CSS 动画、滚动或视图时间线能表达的效果,改用 `transition`、`@keyframes` 与滚动或视图时间线,不用 `requestAnimationFrame`;只动画 `transform` 与 `opacity`,以便合成。
+- 视觉时序:延迟、相位对齐、循环与呼吸效果用 CSS 动画设置与可合成关键帧;不要用 Web Animations API 控制这些时序。例如在设置 `startTime` 前用 `getAnimations()` 读动画状态,会强制同步样式重算。若合成层驱动的 CSS 无法达到目标,只有在 UI 允许时简化或去掉效果;否则报告限制,不实现该改动。
 - 测量不可避免时:集中到一个注入的测量钩子,读一次并在同一帧提交;`ResizeObserver` 或 `MutationObserver` 只用于外部变化源,并说明为什么 CSS 做不到。
 
 ### 例外
@@ -57,3 +58,5 @@ const tick = () => { x += 2; el.style.transform = `translateX(${x}px)`; requestA
 ### 执行
 
 评审:新改动里的实时校准都标记——在 `useLayoutEffect` 里读布局属性并据此 `setState` 或写样式;频繁或无谓读取 `getBoundingClientRect`、`offsetHeight`、`scrollHeight`;为尺寸或可见性用 `ResizeObserver`/`MutationObserver`;用 `requestAnimationFrame` 逐帧读写布局,或逐帧写样式去表达 CSS 动画、滚动或视图时间线能表达的效果(除 CSS 无对应机制时);范围过大的选择器或 CSS 变量。问作者:什么必须精确、什么可以放松、为什么浏览器机制做不到。
+
+若提议用 Web Animations API 控制视觉时序,即使它是唯一能满足要求时序的实现,也拒绝。本规则覆盖的 CSS 效果要在目标浏览器验证时序,并用性能 trace 确认合成层推进动画、主线程没有逐帧工作;多个实例需要保持相位时,在负载下错峰启动与重启后测量相位差,并与容差比较。

@@ -106,7 +106,7 @@ export function writeFixture(repo: TempRepo): void {
     ],
   }, null, 2))
   repo.write('docs/notes.md', '# 说明\n')
-  repo.write('scripts/doc-budgets.manifest.json', JSON.stringify({ 'README.md': 200, 'AGENTS.md': 200 }))
+  repo.write('scripts/doc-budgets.manifest.json', JSON.stringify({ 'README.md': { target: 200, ceiling: 200 }, 'AGENTS.md': { target: 200, ceiling: 200 } }))
   repo.write('.agents/notes/implemented/feature/2026-01-02-example.md', NOTE)
   repo.write('.agents/skills/demo/SKILL.md', '---\nname: demo\ndescription: 示例技能\n---\n\n# Demo\n\n见 [架构](../../../docs/architecture.md)。\n')
   repo.write('apps/web/README.md', '# Web\n\n见 [架构](../../docs/architecture.md)。\n')

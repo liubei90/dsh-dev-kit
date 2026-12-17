@@ -58,6 +58,28 @@ Untrusted state or unknown outcomes must be visible through the UI or through de
 
 Verify resulting state and visible outcomes, not merely that an exception was caught.
 
+## Typed errors
+
+Product source — `apps/*/src` and the shared contract package's `src` — raises failures through `AppError` subclasses from `@devkit/shared`, not through the built-in constructors:
+
+- A subclass keeps a stable `code` in `UPPER_SNAKE_CASE` and its own `name`; consumers route on `code`, never on message text.
+- Reserve the built-in constructors for programming defects, third-party boundaries, and gate failures whose callers only report the throw. Mark such a deliberate use with `plain-error: <reason>` on the same line.
+- `verify-typed-errors` rejects a new direct `new Error(...)`, `Error(...)`, or `class X extends Error` in product source that its line marker does not excuse.
+
+```ts
+import { AppError } from '@devkit/shared'
+
+// Rejected: a bare error carries no code for consumers to route on.
+throw new Error('user 42 not found')
+
+// Accepted: the subclass owns the stable code and its name.
+export class UserNotFoundError extends AppError {
+  constructor(userId: string) {
+    super('USER_NOT_FOUND', `user ${userId} not found`)
+  }
+}
+```
+
 ## Foundations
 
 Meyer's *Object-Oriented Software Construction* (1997): contracts and invariants; Sutter's *Exceptional C++* (1999): exception safety guarantees; Armstrong's [thesis](https://www.erlang.org/download/armstrong_thesis_2003.pdf) (2003): isolation and supervision.

@@ -42,9 +42,9 @@
 
 ## 词数预算
 
-[scripts/doc-budgets.manifest.json](../scripts/doc-budgets.manifest.json) 设置常驻文档上限;`pnpm run verify-doc-budgets` 超限或漏文件即红。计数口径是 CJK 感知的:每个 CJK 字符计 1 个 unit,加上每个非 CJK 的空白分隔 token 计 1,中英文文档因此用同一把尺子衡量。
+[scripts/doc-budgets.manifest.json](../scripts/doc-budgets.manifest.json) 是常驻文档目标的唯一来源,每项为 `{ target, ceiling }`;`pnpm run verify-doc-budgets` 在超限、漏文件、`target > ceiling` 或某个常驻 `AGENTS.md` 没有条目时即红。计数口径是 CJK 感知的:每个 CJK 字符计 1 个 unit,加上每个非 CJK 的空白分隔 token 计 1,中英文文档因此用同一把尺子衡量。
 
-红时按顺序:1) 把属于其他层级的内容**搬迁**过去,必要时留一行链接;2) **浓缩**属于这里但可更短的内容;3) 仅在文字确实需要空间时**提高上限**,并在 PR 说明 manifest diff。上限是护栏,不是削减目标:在限内至少保留 5% 余量;超限则冻结上限直到搬迁或浓缩把它带回限内。
+`target` 是期望上限,`ceiling` 是硬护栏。红时按顺序:1) 把属于其他层级的内容**搬迁**过去,必要时留一行链接;2) **浓缩**属于这里但可更短的内容;3) 仅在文字确实需要空间时**提高上限**,并在 PR 说明 manifest diff。上限是护栏,不是削减目标:达到或低于 `target` 时至少保留 5% 的 `ceiling` 余量;高于 `target` 时冻结 `ceiling`,直到搬迁或浓缩把它带回 `target` 以下。只有文档还有空间时才降低 `ceiling`。
 
 ## 冗余(slop)清单
 

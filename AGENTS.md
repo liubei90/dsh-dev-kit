@@ -30,22 +30,16 @@ scripts/       门禁与工具脚本
 
 ```sh
 pnpm install            # pnpm workspaces,node >=24.9;postinstall 把 core.hooksPath 指到 .githooks
-pnpm run build          # build:artifacts + build:check
-pnpm run build:artifacts # tsc -b apps/api apps/web packages/shared packages/devkit-repo:只产出 artifacts
-pnpm run build:check    # 读已有产物:校验包入口可加载,并把消费端按 lib 声明做类型检查
-pnpm run typecheck      # tsc -p tsconfig.json,覆盖 apps/packages/tools 的 src 与 tests、scripts(源码平面)
-pnpm run lint           # oxlint,规则在 .oxlintrc.json;lint:fix 加 --fix
+pnpm run typecheck      # tsc -p tsconfig.json(源码平面)
+pnpm run lint           # oxlint,规则在 .oxlintrc.json
 pnpm run test           # vitest run:单元与集成
-pnpm run test:coverage  # vitest run --coverage
-pnpm run test:e2e       # 端到端(真浏览器/真 API,无凭据自跳过)
-pnpm run test:affected  # 只跑本次 diff 影响的测试
+pnpm run build          # build:artifacts + build:check
 pnpm run doc-sync       # 文档门禁聚合(scripts/run-gates.ts doc-sync)
-pnpm run check:all      # doc-sync + lint + typecheck + empty-catch + no-nested-ternary + test + build
+pnpm run check:all      # doc-sync + lint + typecheck + empty-catch + no-nested-ternary + no-unknown-casts + typed-errors + test + build
 pnpm run console        # 参考控制台:http://127.0.0.1:4310/_console
-pnpm run change-scope --base <base>   # 本次 diff 范围;必须带 --base,否则报错退出 2
 ```
 
-`pnpm run doc-sync` 覆盖 markdown 链接与锚点、折行、文档 TypeScript 编译、笔记分类、笔记格式、归档封存、持久化目录、持久化变更、文档预算、资产归属、技能元数据这十一个门禁;每个门禁是一条独立 `pnpm run` 脚本,聚合器只列名并支持 `needs` 与 fail-fast,未知 mode 退出 2。单跑某个门禁:pnpm run verify-md-links、verify-md-wrap、doc-typecheck、verify-agent-note-classification、verify-agent-note-format、verify-archived-agent-notes、verify-persistence-catalog、verify-persistence-changes、verify-doc-budgets、verify-asset-ownership、verify-skill-invocation-metadata。`doc-sync` 必须进 CI。
+完整脚本与测试层级清单见 [`package.json`](package.json)、[docs/development.md](docs/development.md) 与 [docs/testing.md](docs/testing.md)。`pnpm run doc-sync` 覆盖文档门禁,单跑某个门禁用 `pnpm run verify-*`(清单见 `package.json`);`doc-sync` 必须进 CI。
 
 ### 本地只跑相关检查
 
@@ -73,11 +67,11 @@ pnpm run change-scope --base <base>   # 本次 diff 范围;必须带 --base,否�
 **API 与错误**
 - 控制器薄、服务层承载业务、数据访问隔离在仓储/DAO;跨层传参用显式 DTO,不用裸 `any`。
 - 通用编排层(路由分发、事务、日志、网关)不吸收业务分支;业务规则放在自己的模块/包,通过注册面或投影数据接入,而不是在共享层里加条件分支。
-- 业务错误与系统错误分层,HTTP 状态码语义正确;失败按 [error-handling](.agents/skills/error-handling/SKILL.md) 定义类型、处理主人、止损与最终可见报告。
+- 业务错误与系统错误分层,HTTP 状态码语义正确;产品源码(`apps/*/src`、`packages/shared/src`)的错误类继承 `@devkit/shared` 的 `AppError`(带稳定 `code`),失败按 [error-handling](.agents/skills/error-handling/SKILL.md) 定义类型、处理主人、止损与最终可见报告。
 
 **代码纪律**
 - strict TS(`strict`、`noImplicitAny`、`noUncheckedIndexedAccess`、`exactOptionalPropertyTypes`)下编译;每个 `any` 必须解释为何无法收窄。
-- 禁止新增 `as unknown` 断言(`as unknown` 或 `<unknown>`),也不要用 `as any` 绕过类型;替代写法用类型化值或在边界校验(`.oxlintrc.json` 已启用 `typescript/no-explicit-any` 等类型规则)。
+- 禁止新增 `as unknown` 断言(`as unknown` 或 `<unknown>`),也不要用 `as any` 绕过类型;替代写法用类型化值或在边界校验([检查器](scripts/verify-no-unknown-casts.ts),`.oxlintrc.json` 已启用 `typescript/no-explicit-any` 等类型规则)。
 - 注册/订阅/连接/定时器/流必须有 teardown 并返回 disposer:disposer 由注册面直接返回,或通过其文档化的注册句柄返回;disposer 幂等,创建者负责释放,进程重启与测试隔离下都必须可清理;生命周期、并发、子进程与异步 teardown 详见 [docs/defensive-patterns/general.md](docs/defensive-patterns/general.md)。
 - 共享状态挂在服务或实例上并指定主人:禁止新增模块级可变缓存、单例、`globalThis`/`window.__X__` 或 `Symbol.for` 旁路来隐藏主人;需要上下文时从当前作用域派生。
 - 无硬编码可调参数:部署差异进环境变量或配置,不写死在代码里。

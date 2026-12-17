@@ -33,6 +33,25 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
     : undefined
 }
 
+/** Validate one manifest entry; return its ceiling or throw with the offending field. */
+function parseCeiling(path: string, value: unknown): number {
+  const record = asRecord(value)
+  if (record === undefined) {
+    throw new Error(`${MANIFEST_PATH}: ${path} needs a { target, ceiling } object`)
+  }
+  const { target, ceiling } = record
+  if (typeof target !== 'number' || !Number.isInteger(target) || target <= 0) {
+    throw new Error(`${MANIFEST_PATH}: ${path} needs a positive integer target`)
+  }
+  if (typeof ceiling !== 'number' || !Number.isInteger(ceiling) || ceiling <= 0) {
+    throw new Error(`${MANIFEST_PATH}: ${path} needs a positive integer ceiling`)
+  }
+  if (target > ceiling) {
+    throw new Error(`${MANIFEST_PATH}: ${path} target ${target} exceeds ceiling ${ceiling}`)
+  }
+  return ceiling
+}
+
 /**
  * Read every documented budget with its current usage.
  *
@@ -46,10 +65,8 @@ export function readDocBudgets(repoRoot: string): DocBudgetInsight[] {
   if (manifest === undefined) throw new Error(`${MANIFEST_PATH}: expected a JSON object`)
 
   const budgets: DocBudgetInsight[] = []
-  for (const [path, ceiling] of Object.entries(manifest)) {
-    if (typeof ceiling !== 'number' || !Number.isInteger(ceiling) || ceiling <= 0) {
-      throw new Error(`${MANIFEST_PATH}: ${path} needs a positive integer ceiling`)
-    }
+  for (const [path, value] of Object.entries(manifest)) {
+    const ceiling = parseCeiling(path, value)
     const used = countUnits(readFileSync(resolve(repoRoot, path), 'utf8'))
     budgets.push(docBudgetInsightSchema.parse({ path, used, limit: ceiling }))
   }

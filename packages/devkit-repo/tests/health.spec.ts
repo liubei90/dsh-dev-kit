@@ -13,7 +13,7 @@ describe('readHealth', () => {
           dev: 'tsx apps/api/src/index.ts',
         },
       }))
-      repo.write('scripts/doc-budgets.manifest.json', JSON.stringify({ 'README.md': 100 }))
+      repo.write('scripts/doc-budgets.manifest.json', JSON.stringify({ 'README.md': { target: 100, ceiling: 100 } }))
       repo.write('README.md', '项目说明')
       repo.write('.agents/notes/implemented/feature/2026-01-02-example.md', VALID_NOTE)
       repo.write('.agents/skills/demo/SKILL.md', '---\nname: demo\ndescription: 示例技能\n---\n\n# Demo\n')

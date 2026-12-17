@@ -15,6 +15,7 @@
   - [G.6: 不在基础设施里实现具体业务](general.md#g6)
   - [G.7: 在集成点把外部数据翻译成领域类型](general.md#g7)
   - [G.8: 让非法状态不可表示](general.md#g8)
+  - [G.9: 改动输入后,按效果给每个旧值分级](general.md#g9)
 - [F: 前端](frontend.md)
   - [F.1: 布局和动画用 CSS 与浏览器机制,不用实时 JS 校准](frontend.md#f1)
 

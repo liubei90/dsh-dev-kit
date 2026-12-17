@@ -40,6 +40,8 @@
     "verify-skill-invocation-metadata": "tsx scripts/verify-skill-invocation-metadata.ts",
     "verify-empty-catch": "tsx scripts/verify-empty-catch.ts",
     "verify-no-nested-ternary": "tsx scripts/verify-no-nested-ternary.ts",
+    "verify-typed-errors": "tsx scripts/verify-typed-errors.ts",
+    "verify-no-unknown-casts": "tsx scripts/verify-no-unknown-casts.ts",
     "postinstall": "node scripts/install-git-hooks.mjs"
   },
   "devDependencies": {
